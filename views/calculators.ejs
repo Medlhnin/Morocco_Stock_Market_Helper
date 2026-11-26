@@ -1,0 +1,59 @@
+<%- include('header', { title: 'Simulateur de trading' }) %>
+<h1>Simulateur de trading</h1>
+<nav class="jump" aria-label="Simulateurs">
+  <a href="#objectif">Objectif de gain</a><a href="#gain">Gain actuel</a>
+  <a href="#capital">Intérêts composés</a><a href="#duree">Durée</a>
+</nav>
+<div class="grid">
+  <section id="objectif" class="card">
+    <h2>Objectif de gain</h2>
+    <form data-calc="target">
+      <label>Prix d’achat unitaire (DH)<input type="number" min="0" step="any" value="100" required></label>
+      <label>Quantité achetée<input type="number" min="1" step="1" value="10" required></label>
+      <label>Gain souhaité (DH)<input type="number" min="0" step="any" value="200" required></label>
+      <dl>
+        <dt>Prix net exécuté</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Prix objectif</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Prix de cession</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Prix de vente par action</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Rentabilité</dt><dd><output data-unit="%"></output></dd>
+      </dl>
+    </form>
+  </section>
+  <section id="gain" class="card">
+    <h2>Gain actuel</h2>
+    <form data-calc="current">
+      <label>Prix d’achat unitaire (DH)<input type="number" min="0" step="any" value="100" required></label>
+      <label>Quantité détenue<input type="number" min="1" step="1" value="10" required></label>
+      <label>Prix actuel unitaire (DH)<input type="number" min="0" step="any" value="120" required></label>
+      <dl>
+        <dt>Valeur de vente brute</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Valeur après frais de vente</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Gain brut</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Gain net après TPCVM</dt><dd><output data-unit="DH"></output></dd>
+        <dt>Rentabilité nette</dt><dd><output data-unit="%"></output></dd>
+      </dl>
+    </form>
+  </section>
+  <section id="capital" class="card">
+    <h2>Intérêts composés</h2>
+    <form data-calc="compound">
+      <label>Capital initial (DH)<input type="number" min="0" step="any" value="1000" required></label>
+      <label>Taux annuel (0,05 pour 5 %)<input type="number" step="any" value="0.05" required></label>
+      <label>Durée (années)<input type="number" min="0" step="any" value="5" required></label>
+      <dl><dt>Capital final</dt><dd><output data-unit="DH"></output></dd></dl>
+    </form>
+  </section>
+  <section id="duree" class="card">
+    <h2>Durée nécessaire</h2>
+    <form data-calc="duration">
+      <label>Capital initial (DH)<input type="number" min="0" step="any" value="1000" required></label>
+      <label>Capital final (DH)<input type="number" min="0" step="any" value="2000" required></label>
+      <label>Taux annuel (0,05 pour 5 %)<input type="number" step="any" value="0.05" required></label>
+      <dl><dt>Durée calculée</dt><dd><output data-unit="ans"></output></dd></dl>
+    </form>
+  </section>
+</div>
+<p class="muted">Paramètres de simulation hérités du projet Streamlit. Achat 0,99 %, vente 1 %, TPCVM 15 %.</p>
+<script type="module" src="/ui.js"></script>
+<%- include('footer') %>

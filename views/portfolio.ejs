@@ -1,0 +1,94 @@
+<%- include('header', { title: 'Mon portefeuille' }) %>
+<h1>Mon portefeuille</h1>
+<% if (!available) { %>
+  <p>Configure la connexion PostgreSQL, le mot de passe et le secret de session pour activer le portefeuille.</p>
+<% } else if (!authorized) { %>
+  <form class="card narrow" action="/portfolio/login" method="post">
+    <%- include('csrf') %>
+    <label>Mot de passe du portefeuille<input name="password" type="password" autocomplete="current-password" required></label>
+    <% if (message) { %><p role="alert"><%= message %></p><% } %>
+    <button>Accéder</button>
+  </form>
+<% } else { %>
+  <form action="/portfolio/logout" method="post"><%- include('csrf') %><button class="secondary">Se déconnecter</button></form>
+  <div class="grid">
+    <section class="card">
+      <h2>Ajouter un achat</h2>
+      <form action="/portfolio/purchases" method="post">
+        <%- include('csrf') %>
+        <label>Action<input name="nom" required maxlength="100"></label>
+        <label>Prix d’achat unitaire (DH)<input name="prix_achat" type="number" min="0.01" step="0.01" value="100" required></label>
+        <label>Quantité<input name="quantite" type="number" min="1" max="2147483647" value="10" required></label>
+        <button>Enregistrer l’achat</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Récapitulatif</h2>
+      <dl>
+        <dt>Capital investi</dt><dd><%= money(totals.cost) %> DH</dd>
+        <dt>Gain ou perte nette</dt><dd><%= money(totals.net) %> DH</dd>
+        <dt>Rentabilité globale</dt><dd><%= money(totals.returns) %> %</dd>
+      </dl>
+      <p class="muted">La TPCVM simulée s’applique aux gains positifs de chaque ligne, sans compensation entre lignes.</p>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Mes investissements</h2>
+    <% if (!positions.length) { %><p>Aucun achat enregistré.</p><% } else { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Action</th><th>Quantité</th><th>Achat (DH)</th><th>Cours (DH)</th><th>Investi (DH)</th><th>Gain net (DH)</th><th>Rentabilité</th><th>Suppression</th></tr></thead>
+        <tbody>
+          <% for (const row of positions) { %>
+          <tr>
+            <th scope="row"><%= row.nom %></th><td><%= row.quantite %></td><td><%= money(row.prix_achat) %></td>
+            <td>
+              <form class="inline" action="/portfolio/purchases/<%= row.id %>/price" method="post">
+                <%- include('csrf') %>
+                <input aria-label="Cours de <%= row.nom %>" name="prix_actuel" type="number" min="0" step="0.01" value="<%= money(row.market) %>" required>
+                <button class="secondary">Mettre à jour</button>
+              </form>
+            </td>
+            <td><%= money(row.cost) %></td><td><%= money(row.net) %></td><td><%= money(row.returns) %> %</td>
+            <td><details><summary>Supprimer</summary>
+              <form action="/portfolio/purchases/<%= row.id %>/delete" method="post"><%- include('csrf') %><button>Confirmer</button></form>
+            </details></td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </section>
+  <section class="card" id="vente">
+    <h2>Enregistrer une vente exécutée</h2>
+    <form action="/portfolio/sales/preview" method="post">
+      <%- include('csrf') %>
+      <div class="grid form-grid">
+        <label>Action<input name="nom" required maxlength="100"></label>
+        <label>Date et heure d’exécution (Casablanca)<input name="date_execution" type="datetime-local" value="<%= today %>T00:00" required></label>
+        <label>Prix d’achat unitaire hors frais (DH)<input name="prix_achat" type="number" min="0.01" step="0.01" required></label>
+        <label>Prix exécuté unitaire (DH)<input name="prix_execute" type="number" min="0.01" step="0.01" required></label>
+        <label>Quantité exécutée<input name="quantite" type="number" min="1" max="2147483647" required></label>
+      </div>
+      <button>Vérifier les montants</button>
+    </form>
+  </section>
+  <section class="card" id="historique">
+    <h2>Historique des ventes</h2>
+    <% if (!history.length) { %><p>Aucune vente enregistrée.</p><% } else { %>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>Action</th><th>Exécution</th><th>Quantité</th><th>Achat (DH)</th><th>Vente (DH)</th>
+          <% for (const label of Object.values(saleLabels)) { %><th><%= label %> (DH)</th><% } %>
+        </tr></thead>
+        <tbody>
+          <% for (const row of history) { %>
+            <tr><th scope="row"><%= row.nom %></th><td><%= row.date_execution %></td><td><%= row.quantite %></td>
+            <td><%= money(row.prix_achat) %></td><td><%= money(row.prix_execute) %></td>
+            <% for (const field of Object.keys(saleLabels)) { %><td><%= money(row[field]) %></td><% } %></tr>
+          <% } %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </section>
+<% } %>
+<%- include('footer') %>

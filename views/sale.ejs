@@ -1,0 +1,21 @@
+<%- include('header', { title: 'Vérifier la vente' }) %>
+<h1>Vérifier la vente</h1>
+<section class="card narrow">
+  <h2><%= sale.nom %></h2>
+  <p><%= sale.quantite %> action(s) à <%= money(sale.prix_execute) %> DH, le <%= sale.date_execution.replace('T', ' à ') %> (Casablanca).</p>
+  <p class="muted">Les commissions estimées suivent la répartition 5:1:2 du relevé.</p>
+  <dl>
+  <% for (const [field, label] of Object.entries(saleLabels)) { %>
+    <dt><%= label %></dt><dd><%= money(sale[field]) %> DH</dd>
+  <% } %>
+  </dl>
+  <form class="inline" action="/portfolio/sales" method="post">
+    <%- include('csrf') %>
+    <% for (const field of ['nom', 'date_execution', 'quantite', 'prix_achat', 'prix_execute']) { %>
+      <input type="hidden" name="<%= field %>" value="<%= sale[field] %>">
+    <% } %>
+    <button>Enregistrer la vente</button>
+    <a href="/portfolio#vente">Annuler</a>
+  </form>
+</section>
+<%- include('footer') %>
