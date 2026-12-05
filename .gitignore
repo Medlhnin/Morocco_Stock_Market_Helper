@@ -1,4 +1,13 @@
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Logs
+*.log
+
+# Git
+.git

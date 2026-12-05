@@ -7,8 +7,19 @@ import { rateLimit } from 'express-rate-limit'
 import pg from 'pg'
 import Decimal from 'decimal.js'
 import { estimate, money, position, saleGains } from './finance.js'
+import { createClient } from 'redis'
+import { RedisStore } from 'connect-redis'
 
 const app = express()
+const redisClient = createClient({
+  url: process.env.REDIS_URL
+})
+
+redisClient.on('error', error => {
+  console.error('Redis error:', error.message)
+})
+
+await redisClient.connect()
 const path = name => fileURLToPath(new URL(name, import.meta.url))
 const { DATABASE_URL, PORTFOLIO_PASSWORD, SESSION_SECRET } = process.env
 const production = process.env.NODE_ENV === 'production'
@@ -27,11 +38,20 @@ app.set('view engine', 'ejs')
 app.use(express.static(path('./public')))
 app.use(express.urlencoded({ extended: false, limit: '8kb' }))
 app.use('/portfolio', session({
+  store: new RedisStore({
+    client: redisClient,
+    prefix: 'stock:'
+  }),
   name: 'stock.sid',
-  secret: SESSION_SECRET || randomBytes(32).toString('hex'),
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 4 * 60 * 60 * 1000 }
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: production,
+    maxAge: 4 * 60 * 60 * 1000
+  }
 }))
 
 const saleLabels = {
